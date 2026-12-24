@@ -45,6 +45,7 @@ class Server {
 };
 
 int main(int argc, char** argv) {
+  std::cout << std::unitbuf;  // flush every write so logs show up immediately when redirected to a file
   try {
     const auto port = static_cast<uint16_t>(argc > 1 ? std::atoi(argv[1]) : 7777);
     unsigned threads = argc > 2 ? static_cast<unsigned>(std::atoi(argv[2])) : std::thread::hardware_concurrency();
