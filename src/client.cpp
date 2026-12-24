@@ -157,7 +157,25 @@ class Bot : public std::enable_shared_from_this<Bot> {
 
 int main(int argc, char** argv) {
   try {
-    const std::string host = argc > 1 ? argv[1] : "127.0.0.1";
+    // Started with no arguments (for example by double-clicking): ask for the
+    // server address and keep the window open at the end.
+    const bool interactive = argc == 1;
+    std::string host = argc > 1 ? argv[1] : "127.0.0.1";
+    if (interactive) {
+      std::cout << "Server address [127.0.0.1]: " << std::flush;
+      std::string line;
+      if (std::getline(std::cin, line) && !line.empty()) host = line;
+    }
+    struct PauseAtExit {
+      bool on;
+      ~PauseAtExit() {
+        if (!on) return;
+        std::cout << "Press Enter to exit..." << std::flush;
+        std::cin.clear();
+        std::cin.get();
+      }
+    } pause{interactive};
+
     const std::string port = argc > 2 ? argv[2] : "7777";
     const int bots = argc > 3 ? std::atoi(argv[3]) : 1;
     const int seconds = argc > 4 ? std::atoi(argv[4]) : 10;
